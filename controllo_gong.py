@@ -1,10 +1,21 @@
 import os
 import requests
 
+TELEGRAM_TOKEN = "9115330316:AAHO4A_P8nN7ADaVxsaOntYFfMj2grzyGMQ"
+TELEGRAM_CHAT_ID = "5371744968"
+MISURA_CERCATA = ""
+
+BASE_URL = "https://gong-galaxy.com"
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "application/json"
+}
+
 def invia_telegram(testo):
     url = f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage"
     r = requests.post(url, data={"chat_id": TELEGRAM_CHAT_ID, "text": testo}, timeout=10)
     print(f"Risposta Telegram ({r.status_code}): {r.text}")
+
 trovati = []
 
 for page in range(1, 5):
