@@ -1,8 +1,8 @@
 import os
 import requests
 
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"].strip()
+TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"].strip()
 MISURA_CERCATA = ""  # Es. "5 m²" oppure lascia "" per tutte le misure
 
 BASE_URL = "https://gong-galaxy.com"
