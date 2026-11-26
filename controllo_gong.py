@@ -47,5 +47,6 @@ if trovati:
     print(messaggio)
 else:
     print("ℹ️ Controllo completato: nessuna nuova Wing Droid Light disponibile.")
+    invia_telegram("Test non trovatro ")
 
 
