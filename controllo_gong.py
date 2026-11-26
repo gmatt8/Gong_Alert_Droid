@@ -12,7 +12,7 @@ headers = {
 }
 
 def invia_telegram(testo):
-    url = f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage"
+    url = f"https://telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     r = requests.post(url, data={"chat_id": TELEGRAM_CHAT_ID, "text": testo}, timeout=10)
     print(f"Risposta Telegram ({r.status_code}): {r.text}")
 
