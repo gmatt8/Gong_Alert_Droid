@@ -19,9 +19,9 @@ for page in range(1, 5):
     risposta = requests.get(f"{BASE_URL}?page={page}&limit=250", headers=headers, timeout=10)
     if risposta.status_code != 200:
         break
-        
+    try:  
     prodotti = risposta.json().get("products", [])
-    if not prodotti:
+except Exception:
         break
         
     for p in prodotti:
