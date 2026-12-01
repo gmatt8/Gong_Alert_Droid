@@ -1,17 +1,31 @@
 name: Controllo Gong
 
+# Un run resta acceso ~5 ore e controlla il sito ogni 30 minuti (l'attesa la fa
+# lo script, quindi l'intervallo e' preciso). Alla fine rilancia se stesso.
+# Il cron serve solo da riserva: se la catena si interrompe, la fa ripartire.
+# Per fermare tutto: Actions -> run in corso -> Cancel (un run annullato non si rilancia).
+
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 
 concurrency:
   group: controllo-gong
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  actions: write
+
+env:
+  CONTROLLI: 11          # 11 controlli x 30 min = ~5 ore per run
+  INTERVALLO_SEC: 1800   # 30 minuti
+
 jobs:
   controlla:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -21,23 +35,36 @@ jobs:
 
       - run: pip install requests
 
-      # Recupera lo stato del giro precedente (varianti gia' notificate)
+      # Recupera lo stato del run precedente (varianti gia' notificate)
       - uses: actions/cache/restore@v4
         with:
           path: stato.json
           key: stato-gong-${{ github.run_id }}
           restore-keys: stato-gong-
 
-      - name: Controlla disponibilita'
+      - name: Controlla disponibilita' ogni 30 minuti
+        timeout-minutes: 330
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MISURA_CERCATA: ${{ vars.MISURA_CERCATA }}
           INCLUDI_NUOVA: ${{ vars.INCLUDI_NUOVA }}
-        run: python controllo_gong.py
+        run: |
+          for i in $(seq 1 "$CONTROLLI"); do
+            echo "=== Controllo $i/$CONTROLLI - $(TZ=Europe/Zurich date '+%d.%m %H:%M') ==="
+            python -u controllo_gong.py || echo "Controllo fallito, riprovo al prossimo giro"
+            if [ "$i" -lt "$CONTROLLI" ]; then sleep "$INTERVALLO_SEC"; fi
+          done
 
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: stato.json
           key: stato-gong-${{ github.run_id }}
+
+      # Rilancia se stesso (consentito con GITHUB_TOKEN per workflow_dispatch)
+      - name: Rilancia il prossimo run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
