@@ -23,9 +23,12 @@ MISURA_CERCATA = os.environ.get("MISURA_CERCATA", "").strip()
 INCLUDI_NUOVA = os.environ.get("INCLUDI_NUOVA", "0").strip() == "1"
 
 BASE_URL = "https://www.gong-galaxy.com"
-COLLEZIONE_OCCASIONI = f"{BASE_URL}/collections/occasions-wings/products.json?limit=250"
+# /fr-ch forza il mercato svizzero (prezzi CHF): senza prefisso il server GitHub (USA)
+# riceve i prezzi del mercato europeo (es. 725 invece di 659).
+MERCATO = f"{BASE_URL}/fr-ch"
+COLLEZIONE_OCCASIONI = f"{MERCATO}/collections/occasions-wings/products.json?limit=250"
 # .js (non .json): solo qui le varianti hanno il campo "available"; prezzi in centesimi
-PRODOTTO_NUOVO = f"{BASE_URL}/products/gong-wing-droid-light-26.js"
+PRODOTTO_NUOVO = f"{MERCATO}/products/gong-wing-droid-light-26.js"
 FILE_STATO = os.environ.get("FILE_STATO", "stato.json")
 
 HEADERS = {
@@ -69,7 +72,7 @@ def varianti_disponibili(prodotto):
                 "id": str(v["id"]),
                 "titolo": f"{prodotto['title']} — {nome}" if nome != "Default Title" else prodotto["title"],
                 "prezzo": v.get("price", "N/D"),
-                "link": f"{BASE_URL}/products/{prodotto['handle']}?variant={v['id']}",
+                "link": f"{MERCATO}/products/{prodotto['handle']}?variant={v['id']}",
             }
         )
     return risultati
