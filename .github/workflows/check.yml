@@ -2,19 +2,42 @@ name: Controllo Gong
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
+
+concurrency:
+  group: controllo-gong
+  cancel-in-progress: false
 
 jobs:
   controlla:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - run: pip install requests
-      - env:
+
+      # Recupera lo stato del giro precedente (varianti gia' notificate)
+      - uses: actions/cache/restore@v4
+        with:
+          path: stato.json
+          key: stato-gong-${{ github.run_id }}
+          restore-keys: stato-gong-
+
+      - name: Controlla disponibilita'
+        env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MISURA_CERCATA: ${{ vars.MISURA_CERCATA }}
+          INCLUDI_NUOVA: ${{ vars.INCLUDI_NUOVA }}
         run: python controllo_gong.py
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: stato.json
+          key: stato-gong-${{ github.run_id }}
